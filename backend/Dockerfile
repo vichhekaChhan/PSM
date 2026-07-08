@@ -14,7 +14,7 @@ RUN mvn -B clean package -DskipTests
 
 # ---- Runtime stage ----
 # Small JRE-only base image: no compiler, no Maven, minimal attack surface.
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 WORKDIR /app
 
 # Patch OS packages so Trivy's image scan (CI gate) has no fixable HIGH/CRITICAL.
