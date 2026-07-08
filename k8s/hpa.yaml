@@ -1,0 +1,25 @@
+# Bonus (B5): Automatic scaling — requires metrics-server installed in-cluster
+# (minikube: `minikube addons enable metrics-server`).
+#
+# Demo idea for B3/B5: use a simple load tool (e.g. `hey` or `k6`) against
+# GET /api/v1/parking/slots and watch `kubectl get hpa -w` / `kubectl get pods -w`
+# scale replicas up as CPU crosses 60%, then back down once load stops -
+# this is the "room leans in" moment the guide calls out.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: parking-backend-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: parking-backend
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60

@@ -1,0 +1,14 @@
+.env
+backups/
+zap-out/
+target/
+backend/target/
+*.log
+.idea/
+*.iml
+.vscode/
+flutter/build/
+flutter/.dart_tool/
+flutter/android/.gradle/
+flutter/android/.kotlin/
+.scannerwork/

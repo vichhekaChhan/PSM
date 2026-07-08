@@ -1,0 +1,51 @@
+# B2.8 Backup & Disaster Recovery: a scheduled mysqldump of parking_db to a
+# PersistentVolume. Restore is a documented one-liner (see docs/B-devops-runbook.md).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-backup-pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mysql-backup
+spec:
+  # Every day at 02:00. Keep the last few successful/failed runs for evidence.
+  schedule: "0 2 * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: mysqldump
+              image: mysql:8.0
+              command:
+                - /bin/sh
+                - -c
+                - >
+                  ts=$(date +%Y%m%d-%H%M%S);
+                  mysqldump -h mysql -u root -p"$DB_PASSWORD" --single-transaction --routines
+                  parking_db > /backup/parking_db-$ts.sql &&
+                  echo "backup written: /backup/parking_db-$ts.sql" &&
+                  ls -1t /backup/parking_db-*.sql | tail -n +8 | xargs -r rm --  # keep last 7
+              env:
+                - name: DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: parking-secrets
+                      key: DB_PASSWORD
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              persistentVolumeClaim:
+                claimName: mysql-backup-pvc

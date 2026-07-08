@@ -1,0 +1,124 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parking-backend
+  labels:
+    app: parking-backend
+spec:
+  replicas: 3 # B2.5/B2.7: multiple replicas for orchestration + HA
+  # B2.3 Deploy strategy: rolling update with zero downtime — bring up a new pod
+  # before removing an old one, never drop below the desired count. Rollback:
+  #   kubectl rollout undo deployment/parking-backend   (see docs/B-devops-runbook.md)
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: parking-backend
+  template:
+    metadata:
+      labels:
+        app: parking-backend
+    spec:
+      containers:
+        - name: backend
+          # Built by CI (.github/workflows/ci.yml) and pushed to your registry.
+          # Replace with your actual registry path before applying, e.g.:
+          #   ghcr.io/<your-org>/parking-backend:<tag>
+          image: parking-backend:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: parking-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: parking-secrets
+                  key: DB_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: parking-secrets
+                  key: JWT_SECRET
+            - name: PII_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: parking-secrets
+                  key: PII_ENCRYPTION_KEY
+          # B2.6 Scaling: readiness/liveness let the orchestrator only route
+          # traffic to pods that are actually up, which is what makes scaling
+          # up/down safe to demo live.
+          readinessProbe:
+            httpGet:
+              path: /api/v1/parking/slots
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/parking/slots
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "384Mi"
+            limits:
+              cpu: "750m"
+              memory: "768Mi"
+          # Container hardening: non-root already set in the Dockerfile (USER spring);
+          # this reinforces it at the pod level so K8s refuses to run as root
+          # even if the image were ever changed.
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: parking-backend
+spec:
+  type: ClusterIP # fronted by the Ingress below; not exposed directly node-wide
+  selector:
+    app: parking-backend
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+# B2.7 High availability / load balancing: routes external traffic across
+# whatever pods the Service currently considers healthy (Service already load
+# balances across replicas at L4; this Ingress is the external-facing entrypoint).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: parking-backend-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    # A4: force HTTPS at the edge.
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  # TLS termination. Create the cert secret first, e.g. a self-signed one for the demo:
+  #   openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  #     -keyout tls.key -out tls.crt -subj "/CN=parking.local"
+  #   kubectl create secret tls parking-tls --cert=tls.crt --key=tls.key
+  tls:
+    - hosts:
+        - parking.local
+      secretName: parking-tls
+  rules:
+    - host: parking.local # point /etc/hosts at your cluster IP for local demo
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: parking-backend
+                port:
+                  number: 8080

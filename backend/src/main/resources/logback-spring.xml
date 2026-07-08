@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A7 structured logging. Emits one JSON object per log line (timestamp, level,
+  logger, thread, message, MDC) so security events are machine-parseable and can
+  be shipped to a central store (Loki/ELK, wired in Stage 6 / B2.9). No secrets
+  are ever logged (tokens/passwords are never passed to the logger).
+-->
+<configuration>
+    <springProperty scope="context" name="LOG_JSON" source="logging.json.enabled" defaultValue="true"/>
+
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>event</includeMdcKeyName>
+            <includeMdcKeyName>clientIp</includeMdcKeyName>
+            <includeMdcKeyName>user</includeMdcKeyName>
+            <customFields>{"app":"parking-backend"}</customFields>
+        </encoder>
+    </appender>
+
+    <appender name="PLAIN" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="JSON"/>
+    </root>
+
+    <logger name="com.parking" level="INFO"/>
+</configuration>

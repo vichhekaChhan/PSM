@@ -1,0 +1,41 @@
+name: parking_management
+description: Smart Parking Management System
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # HTTP & API
+  http: ^1.1.0
+  dio: ^5.4.0
+  
+  # State Management
+  provider: ^6.1.1
+  
+  # UI Components
+  cupertino_icons: ^1.0.2
+  flutter_svg: ^2.0.9
+  shimmer: ^3.0.0
+  fl_chart: ^0.66.2
+  
+  # Utils
+  intl: ^0.19.0
+  # Token/session stored in the OS keystore/keychain, not plaintext prefs (A4/A7).
+  flutter_secure_storage: ^9.2.2
+  fluttertoast: ^8.2.4
+  
+  # Navigation
+  go_router: ^12.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true

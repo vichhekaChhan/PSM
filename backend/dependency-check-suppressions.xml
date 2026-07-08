@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <!-- Add <suppress> entries here only after you've confirmed a specific CVE
+         finding is a false positive or is not exploitable in this app, with a
+         one-line justification in a comment. Do not suppress findings just to
+         make the pipeline pass. -->
+</suppressions>

@@ -1,0 +1,17 @@
+# TLS termination for the demo (A4: HTTPS / data in transit).
+# `tls internal` issues a certificate from Caddy's own local CA, so the whole
+# API is served over HTTPS at https://localhost with zero manual cert wrangling.
+# In production this would be a public domain with automatic Let's Encrypt certs.
+{
+	auto_https disable_redirects
+}
+
+localhost {
+	tls internal
+	reverse_proxy backend:8080
+	header {
+		# Strict-Transport-Security is also set by the app; reinforce at the edge.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
