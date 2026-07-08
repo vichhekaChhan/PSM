@@ -1,7 +1,7 @@
 # ---- Build stage ----
 # Compiles the app with Maven; this layer is discarded from the final image,
 # so build tools never ship in production.
-FROM maven:3.9-eclipse-temurin-17 AS build
+FROM maven:3-eclipse-temurin-26 AS build
 WORKDIR /app
 
 # Copy only the POM first so Maven's dependency layer is cached across builds
