@@ -4,6 +4,26 @@ A full-stack parking management system with a **Flutter** mobile frontend and **
 
 ---
 
+## 🐳 Quick Start (Docker — recommended)
+
+Deploy the whole backend (MySQL + Spring Boot API + Caddy TLS) locally in three commands. Requires **Docker + Docker Compose** and **openssl** (available in Git Bash on Windows, or WSL/macOS/Linux).
+
+```bash
+git clone https://github.com/vichhekaChhan/PSM.git && cd PSM
+bash scripts/gen-secrets.sh      # generates a git-ignored .env with random DB / JWT / PII secrets
+docker compose up -d --build     # builds + starts mysql, backend, caddy
+```
+
+The API is live at **https://localhost** (self-signed cert from Caddy's local CA — accept the browser warning, or use `curl -k`).
+
+- Seeded logins: `admin@parking.com` / `admin123` · `operator@parking.com` / `operator123` · `user@parking.com` / `user123`
+- Health check: `curl -k https://localhost/api/v1/parking/slots` → `401` (auth required = API is up)
+- Stop: `docker compose down` · Wipe data too: `docker compose down -v`
+
+> Prefer running the backend straight from Maven instead? See **Backend Setup (Spring Boot)** below.
+
+---
+
 ## 📁 Project Structure
 
 ```
