@@ -240,9 +240,9 @@ Add Spring Security + JWT dependency to `pom.xml` and create an `AuthController`
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Flutter 3, Dart, Provider k8s 
+| Frontend | Flutter 3, Dart, Provider 
 | Backend | Spring Boot 3.2, Java 17 |
 | ORM | Spring Data JPA, Hibernate |
-| Database | MySQL |
+| Database | MySQL SpringBoot
 | HTTP | Spring MVC REST |
 | Build | Maven (backend), pub (Flutter) |
