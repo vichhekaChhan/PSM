@@ -2,6 +2,9 @@
 
 A full-stack parking management system with a **Flutter** mobile frontend and **Spring Boot** backend.
 
+### Quick note
+This repository includes Docker-based local setup files and a set of security validation checks for CI and local verification.
+
 ---
 
 ## 🐳 Quick Start (Docker — recommended)
